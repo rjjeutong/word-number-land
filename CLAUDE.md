@@ -251,6 +251,13 @@ exclamation marks to sound jovial). He chose "core lines only": praise, instruct
 - `python voice/build.py` rewrites the `CLIPS` list in `index.html` and the clip list in `sw.js`.
   Run it after adding or removing a clip, then bump `CACHE_NAME`.
 - Gear switch "Recorded voice for praise and instructions" (`store.recorded`, default on).
+- v0.13.1, same day: Robert said she could be more jovial and picked the middle of three samples.
+  Re-recorded on model `seed_audio_1_5` with the same preset voice and `voice_style`: "Very cheerful,
+  playful preschool teacher. Big smile in the voice, sing-song and bouncy, excited and warm,
+  celebrating a small child." (0.56 credits per 100 characters). 160 clips now. Four kept the
+  first recording because the new take was doubtful: you-got-it, is-it-silly,
+  write-the-sentence-on-your-own, ten-ones-make-one-ten. Still no clip: ha-ha, pick-a-color,
+  and the numbers. The list of eight missing lines below is from v0.13.0.
 - Not recorded: the numbers 0 to 100 (the service ran the numbers together or refused the
   job, so numbers stay on the device voice) and 8 lines whose recording came out wrong:
   ha-ha, twelve-pieces, sixteen-pieces, count-by-fives-around-the-clock, make-the-sentence,

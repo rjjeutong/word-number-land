@@ -1,7 +1,7 @@
 /* Word and Number Land service worker. Bump CACHE_NAME on every deploy. */
 'use strict';
 
-var CACHE_NAME = 'wordnumberland-v13';
+var CACHE_NAME = 'wordnumberland-v14';
 var ASSETS = [
   './',
   './index.html',
@@ -67,6 +67,7 @@ var ASSETS = [
   './voice/clips/cha-ching.m4a',
   './voice/clips/color-by-number.m4a',
   './voice/clips/count-all-the-apples.m4a',
+  './voice/clips/count-by-fives-around-the-clock.m4a',
   './voice/clips/count-the-pennies.m4a',
   './voice/clips/count-the-tens-first.m4a',
   './voice/clips/day-or-night.m4a',
@@ -107,6 +108,7 @@ var ASSETS = [
   './voice/clips/look-at-the-pattern.m4a',
   './voice/clips/look-at-the-short-red-hand.m4a',
   './voice/clips/look-at-the-sign.m4a',
+  './voice/clips/make-the-sentence.m4a',
   './voice/clips/match-the-opposites.m4a',
   './voice/clips/match-the-sum-to-the-answer.m4a',
   './voice/clips/match-the-word-to-the-picture.m4a',
@@ -145,6 +147,7 @@ var ASSETS = [
   './voice/clips/read-the-story.m4a',
   './voice/clips/read-the-word.m4a',
   './voice/clips/rhyming-words-sound-the-same-at-the-end.m4a',
+  './voice/clips/sixteen-pieces.m4a',
   './voice/clips/spell-the-word.m4a',
   './voice/clips/start-at-the-green-dot.m4a',
   './voice/clips/super.m4a',
@@ -153,6 +156,7 @@ var ASSETS = [
   './voice/clips/tap-the-green-tick-when-you-are-done.m4a',
   './voice/clips/tap-the-one-that-does-not-belong.m4a',
   './voice/clips/tap-the-picture.m4a',
+  './voice/clips/tap-the-sticks-to-make-the-number.m4a',
   './voice/clips/tap-the-tens-first.m4a',
   './voice/clips/tap-the-word.m4a',
   './voice/clips/tap-where-the-frog-lands.m4a',
@@ -165,6 +169,7 @@ var ASSETS = [
   './voice/clips/then-answer.m4a',
   './voice/clips/then-color-it-in.m4a',
   './voice/clips/then-count-what-is-left.m4a',
+  './voice/clips/then-pick-that-number.m4a',
   './voice/clips/then-read-the-answers.m4a',
   './voice/clips/then-tap-the-ones.m4a',
   './voice/clips/then-tap-the-picture.m4a',
@@ -175,6 +180,7 @@ var ASSETS = [
   './voice/clips/too-much.m4a',
   './voice/clips/trace-with-your-finger.m4a',
   './voice/clips/turn-over-two-cards.m4a',
+  './voice/clips/twelve-pieces.m4a',
   './voice/clips/watch-me-first.m4a',
   './voice/clips/way-to-go.m4a',
   './voice/clips/welcome-to-the-big-toy-shop.m4a',
