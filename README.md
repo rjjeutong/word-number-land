@@ -18,7 +18,10 @@ CSS and JS with no build step. It works offline once installed.
 - Sticker book: he earns stickers as he plays. Tap the star count to open it.
 - The game adapts: it moves him up after a run of right answers and quietly
   back down after misses.
-- The iPad's built-in voice reads out instructions, numbers and hints.
+- A recorded teacher voice says the praise, instructions and level-ups (154 short
+  clips in `voice/clips`, cached for offline play). The iPad's built-in voice says
+  everything else: words, sentences, sums and numbers. The recorded voice can be
+  switched off in the gear.
 - The gear on the home screen is for grown-ups: players, levels, which voice
   speaks and how bright it sounds, voice speed, sound, reset.
 - Each player keeps their own levels and stars. Add players in the gear, then
@@ -35,6 +38,13 @@ the iPad is on the same Wi-Fi.
 
 Push to `main`. GitHub Pages serves it. Bump `CACHE_NAME` in `sw.js` on every
 deploy.
+
+## Recorded voice
+
+One clip per sentence, named after the sentence (`great-job.m4a`). After adding or
+removing a clip run `python voice/build.py`, which lists the clips in `index.html`
+and in the offline cache in `sw.js`. A sentence with no clip is spoken by the
+device voice, so a missing clip never breaks anything.
 
 ## Icons
 

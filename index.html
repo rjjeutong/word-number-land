@@ -424,6 +424,8 @@
     <div class="muted" id="kidFor"></div>
     <div id="levelBoxes" style="display:flex;flex-direction:column;gap:12px"></div>
     <div class="box">
+      <div class="row"><span>Recorded voice for praise and instructions</span><button id="btnRec" type="button"></button></div>
+      <div class="muted">Everything else (words, sentences, sums, counting) uses the device voice below.</div>
       <div class="row"><span>Voice speed</span><span><button id="rateSlow" type="button">Slower</button> <button id="rateNorm" type="button">Normal</button></span></div>
       <div class="row"><span>Voice tone</span><span><button id="pitchLow" type="button">Normal</button> <button id="pitchMid" type="button">Bright</button> <button id="pitchHigh" type="button">Brightest</button></span></div>
       <div class="row"><span>Voice</span><button id="testVoice" type="button">Test the voice</button></div>
@@ -443,7 +445,7 @@
 (function () {
 'use strict';
 
-var VERSION = '0.12.0';
+var VERSION = '0.13.0';
 var SAVE_KEY = 'wordnumberland-v1';
 
 /* ================= helpers ================= */
@@ -518,7 +520,7 @@ function readKid(s, d) {
   return d;
 }
 function loadStore() {
-  var st = { v: 2, cur: 0, sound: true, rate: 0.9, voice: '', pitch: 1.1, kids: [] };
+  var st = { v: 2, cur: 0, sound: true, rate: 0.9, voice: '', pitch: 1.1, recorded: true, kids: [] };
   try {
     var s = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (s && typeof s === 'object') {
@@ -526,6 +528,7 @@ function loadStore() {
       if (typeof s.rate === 'number') st.rate = s.rate;
       if (typeof s.voice === 'string') st.voice = s.voice.slice(0, 80);
       if (typeof s.pitch === 'number' && s.pitch >= 0.5 && s.pitch <= 2) st.pitch = s.pitch;
+      if (typeof s.recorded === 'boolean') st.recorded = s.recorded;
       /* Before v0.6.0 the save was one player. That player becomes player 1. */
       var list = Array.isArray(s.kids) ? s.kids : (s.w ? [s] : []);
       list.slice(0, MAX_KIDS).forEach(function (k) {
@@ -554,6 +557,7 @@ function unlockAudio() {
     speechUnlocked = true;
     try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch (e) {}
   }
+  warmClips();
 }
 function tone(freq, dur, type, vol, slideTo, delay) {
   if (!ac || !store.sound) return;
@@ -608,17 +612,86 @@ if ('speechSynthesis' in window) {
   else window.speechSynthesis.onvoiceschanged = pickVoice;
 }
 var sayToken = 0;
-/* Speak text. cb runs once, when speech ends or after a safe fallback time. */
-function say(text, cb, rateMul) {
-  var token = ++sayToken;
+/* ---- recorded voice (v0.13.0) ----
+   The lines he hears most (praise, instructions, level-ups) are recordings in voice/clips, one file
+   per sentence, named after the sentence. say() plays a recording for every sentence that has one
+   and uses the device voice for the rest (words, sentences, sums, numbers). */
+/*CLIPS-START*/
+var CLIPS = 'a-blue-stick-is-ten|a-little-block-is-one|a-new-sticker|amazing-reading|awesome|beautiful-colors|beautiful-writing|big-numbers-are-easy-for-you|bigger-numbers-now|can-it-fly|cha-ching|color-by-number|count-all-the-apples|count-the-pennies|count-the-tens-first|day-or-night|doubles|drag-each-piece-to-its-place|even-or-odd|feed-the-monster|find-the-pairs|forward-or-back|good-thinking|great-job|great-puzzling|great-spelling|great-thinking|help-the-frog-hop|here-is-your-ball|here-is-your-balloon|here-is-your-dinosaur|here-is-your-drum|here-is-your-kite|here-is-your-lollipop|here-is-your-robot|here-is-your-teddy-bear|here-is-your-toy-car|here-is-your-yo-yo|hot-or-cold|how-do-they-feel|how-many|how-many-apples|how-many-are-left|is-it-alive|is-it-silly|let-me-show-you|level-up|listen|listen-to-the-question|look-at-the-number|look-at-the-pattern|look-at-the-short-red-hand|look-at-the-sign|match-the-opposites|match-the-sum-to-the-answer|match-the-word-to-the-picture|more-pieces-now|nice-one|nine-pieces|now-big-letters|now-sort-the-numbers|now-the-frog-hops-back|now-the-ones|now-there-is-no-picture-to-help|now-write-a-sentence|now-write-words|now-you-read-the-sticks|now-you-tap-it|now-you-try|oops|or-is-it-right|pick-a-color-first|pick-the-color-with-the-same-number|pop-it|pop-pop-pop|pop-the-answer|pop-the-balloon|pop-the-missing-number|pop-the-rhyme|pop-the-word|put-each-one-in-the-right-basket|put-the-puzzle-together|put-the-story-in-order|put-the-tens-and-the-ones-together|read-it|read-the-clues|read-the-color|read-the-question|read-the-story|read-the-word|rhyming-words-sound-the-same-at-the-end|spell-the-word|start-at-the-green-dot|super|take-away|take-away-with-bigger-numbers|tap-the-green-tick-when-you-are-done|tap-the-one-that-does-not-belong|tap-the-picture|tap-the-tens-first|tap-the-word|tap-where-the-frog-lands|ten-ones-make-one-ten|that-is-silly|that-one-does-not-belong|the-ant-wants-the-smaller-number|the-elephant-wants-the-bigger-number|the-monster-is-so-happy|then-answer|then-color-it-in|then-count-what-is-left|then-read-the-answers|then-tap-the-ones|then-tap-the-picture|then-think|three-go-together|three-numbers-to-add|tick-tock-great-job|too-much|trace-with-your-finger|turn-over-two-cards|watch-me-first|way-to-go|welcome-to-the-big-toy-shop|welcome-to-the-toy-shop|what-am-i|what-comes-next|what-happened-first|what-happens-next|what-is-in-the-box|what-number-comes-next|where-does-it-live|which-letter-is-missing|which-word-fits|why|work-out-the-sum|wow|write-it-on-your-own|write-the-sentence-on-your-own|write-the-word-on-your-own|yes|yes-that-is-right|you-are-a-balloon-popper|you-are-a-money-master|you-are-a-number-star|you-are-a-puzzle-master|you-are-a-super-artist|you-are-a-super-reader|you-are-a-super-sorter|you-are-a-super-speller|you-are-a-super-writer|you-can-tell-the-time|you-got-it|you-know-your-tens-and-ones';
+/*CLIPS-END*/
+var CLIP_SET = {};
+CLIPS.split('|').forEach(function (k) { if (k) CLIP_SET[k] = 1; });
+function clipKey(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''); }
+/* Split text into sentences. Returns null when no sentence has a recording. */
+function voiceSegments(text) {
+  var parts = String(text).match(/[^.!?]+[.!?]+|[^.!?]+$/g);
+  if (!parts) return null;
+  var segs = [], any = false;
+  parts.forEach(function (p) {
+    p = p.trim();
+    if (!p) return;
+    var k = clipKey(p);
+    if (CLIP_SET[k]) { segs.push({ clip: k, text: p }); any = true; }
+    else if (segs.length && !segs[segs.length - 1].clip) segs[segs.length - 1].text += ' ' + p;
+    else segs.push({ text: p });
+  });
+  return any ? segs : null;
+}
+var clipBuf = {}, clipWait = {}, clipNode = null;
+function loadClip(key, cb) {
+  if (clipBuf[key]) { cb(clipBuf[key]); return; }
+  if (!ac || !window.fetch) { cb(null); return; }
   var done = false;
-  function finish() { if (done) return; done = true; if (cb) cb(); }
+  function fin(b) { if (done) return; done = true; cb(b); }
+  setTimeout(function () { fin(null); }, 1500);
+  if (clipWait[key]) { clipWait[key].push(fin); return; }
+  clipWait[key] = [fin];
+  function all(b) { var w = clipWait[key] || []; delete clipWait[key]; w.forEach(function (f) { f(b); }); }
+  fetch('voice/clips/' + key + '.m4a').then(function (r) {
+    if (!r.ok) throw new Error('no clip');
+    return r.arrayBuffer();
+  }).then(function (ab) {
+    ac.decodeAudioData(ab, function (buf) { clipBuf[key] = buf; all(buf); }, function () { all(null); });
+  }).catch(function () { all(null); });
+}
+function stopClip() {
+  if (!clipNode) return;
+  try { clipNode.onended = null; clipNode.stop(); } catch (e) {}
+  clipNode = null;
+}
+/* Play one recording. onFail runs instead when it can not play, so the caller can speak the text. */
+function playClip(key, token, onEnd, onFail) {
+  loadClip(key, function (buf) {
+    if (token !== sayToken) return;
+    if (!buf || !ac || ac.state !== 'running') { onFail(); return; }
+    try {
+      var src = ac.createBufferSource(), g = ac.createGain(), ended = false;
+      var end = function () { if (ended) return; ended = true; if (clipNode === src) clipNode = null; onEnd(); };
+      src.buffer = buf;
+      g.gain.value = 1;
+      src.connect(g); g.connect(ac.destination);
+      src.onended = end;
+      setTimeout(end, buf.duration * 1000 + 400);
+      clipNode = src;
+      src.start();
+    } catch (e) { onFail(); }
+  });
+}
+/* Warm up the lines that come right after a tap, so they start without a gap. */
+var clipsWarm = false;
+function warmClips() {
+  if (clipsWarm || !ac || store.recorded === false) return;
+  clipsWarm = true;
+  ['yes', 'nice-one', 'way-to-go', 'great-job', 'awesome', 'super', 'you-got-it', 'oops', 'too-much', 'let-me-show-you', 'now-you-tap-it', 'watch-me-first', 'level-up', 'wow'].forEach(function (k, i) {
+    if (CLIP_SET[k]) setTimeout(function () { loadClip(k, function () {}); }, 400 + i * 150);
+  });
+}
+/* The device voice says one piece of text. */
+function speakPart(text, token, rateMul, first, onEnd) {
   var rate = store.rate * (rateMul || 1);
-  var est = 700 + text.length * 80 / rate;
-  setTimeout(finish, Math.min(est + 1500, 12000));
-  if (!('speechSynthesis' in window)) { setTimeout(finish, Math.min(est, 2500)); return; }
+  if (!('speechSynthesis' in window)) { setTimeout(onEnd, Math.min(700 + text.length * 80 / rate, 2500)); return; }
   var ss = window.speechSynthesis;
-  var needDelay = ss.speaking || ss.pending;
+  var needDelay = first && (ss.speaking || ss.pending);
   if (needDelay) ss.cancel();
   setTimeout(function () {
     if (token !== sayToken) return;
@@ -628,13 +701,35 @@ function say(text, cb, rateMul) {
       if (voice) u.voice = voice;
       u.rate = rate;
       u.pitch = store.pitch || 1.1;
-      u.onend = function () { setTimeout(finish, 150); };
-      u.onerror = function () { setTimeout(finish, 300); };
+      u.onend = function () { setTimeout(onEnd, 150); };
+      u.onerror = function () { setTimeout(onEnd, 300); };
       ss.speak(u);
-    } catch (e) { setTimeout(finish, 600); }
+    } catch (e) { setTimeout(onEnd, 600); }
   }, needDelay ? 80 : 0);
 }
-function hush() { sayToken++; if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
+/* Speak text. cb runs once, when speech ends or after a safe fallback time. */
+function say(text, cb, rateMul) {
+  var token = ++sayToken;
+  var done = false;
+  function finish() { if (done) return; done = true; if (cb) cb(); }
+  var rate = store.rate * (rateMul || 1);
+  var est = 700 + text.length * 80 / rate;
+  stopClip();
+  var segs = store.recorded === false ? null : voiceSegments(text);
+  setTimeout(finish, Math.min(est + (segs ? 3500 : 1500), 14000));
+  if (!segs) { speakPart(text, token, rateMul, true, finish); return; }
+  if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  var i = 0;
+  (function next() {
+    if (token !== sayToken) return;
+    if (i >= segs.length) { finish(); return; }
+    var sg = segs[i++];
+    var speak = function () { if (token === sayToken) speakPart(sg.text, token, rateMul, false, next); };
+    if (sg.clip) playClip(sg.clip, token, next, speak);
+    else speak();
+  })();
+}
+function hush() { sayToken++; stopClip(); if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} } }
 
 /* ================= confetti ================= */
 var fx = $('fx'), fctx = fx.getContext('2d');
@@ -3671,6 +3766,8 @@ function renderSettings() {
   $('rateSlow').classList.toggle('sel', store.rate < 0.85);
   $('rateNorm').classList.toggle('sel', store.rate >= 0.85);
   $('btnSound').textContent = store.sound ? 'On' : 'Off';
+  $('btnRec').textContent = store.recorded === false ? 'Off' : 'On';
+  $('btnRec').classList.toggle('sel', store.recorded !== false);
   $('voiceName').textContent = voice ? 'Using: ' + voice.name : ('speechSynthesis' in window ? 'Using the default voice' : 'This browser has no voice');
   $('pitchLow').classList.toggle('sel', store.pitch < 1.2);
   $('pitchMid').classList.toggle('sel', store.pitch >= 1.2 && store.pitch < 1.5);
@@ -3712,6 +3809,7 @@ tapBtn($('testVoice'), function () { say(VOICE_SAMPLE); });
 tapBtn($('pitchLow'), function () { setPitch(1.1); });
 tapBtn($('pitchMid'), function () { setPitch(1.35); });
 tapBtn($('pitchHigh'), function () { setPitch(1.6); });
+tapBtn($('btnRec'), function () { store.recorded = store.recorded === false; persist(); renderSettings(); say('Great job! Now you tap it!'); });
 tapBtn($('btnSound'), function () { store.sound = !store.sound; persist(); renderSettings(); sPop(); });
 
 (function holdToReset() {

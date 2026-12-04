@@ -18,7 +18,8 @@ never their names, characters or art.
 
 - Words on screen are allowed, because they are what he is learning.
   Instructions are still given by voice and icons only.
-- The voice is the iPad's built-in speechSynthesis, which works offline.
+- The voice is a recorded teacher voice for praise and instructions (see Recorded voice) and
+  the iPad's built-in speechSynthesis for the rest. Both work offline.
   Robert's own recordings may replace it later.
 - No losing. A wrong tap gets a boing and that choice fades out. After two
   wrong taps the right answer wiggles. Nothing on screen ever says "wrong".
@@ -234,6 +235,29 @@ pitch: Normal 1.1, Bright 1.35, Brightest 1.6. Both are saved for the whole devi
 `store.voice` (the voice name, '' means the game picks from `VOICE_PREFS`) and `store.pitch`.
 Nicer iPad voices are a free download in Settings, Accessibility, Spoken Content, Voices.
 Not known yet: which voice he picked and whether downloaded voices show up in Safari's list.
+
+## Recorded voice (v0.13.0, 2026-12-04)
+
+Robert did not like any iPad voice. He asked for a voice like a well-known children's presenter;
+we do not copy a real person's voice, so he picked an original one from Higgsfield samples
+(model `seed_audio`, preset voice "Annie", `speech_rate: -5`, `pitch_rate: 2`, lines written with
+exclamation marks to sound jovial). He chose "core lines only": praise, instructions, level-ups.
+
+- 154 clips in `voice/clips/<key>.m4a` (AAC mono 24 kHz, about 1.9 MB in all). The key is the
+  sentence in lower case with everything but letters and digits turned into dashes (`clipKey`).
+- `say()` splits the text into sentences (`voiceSegments`). A sentence with a clip plays through
+  Web Audio (`playClip`); the rest goes to the device voice (`speakPart`). So he hears two voices,
+  sometimes in one line. A clip that fails to load falls back to the device voice.
+- `python voice/build.py` rewrites the `CLIPS` list in `index.html` and the clip list in `sw.js`.
+  Run it after adding or removing a clip, then bump `CACHE_NAME`.
+- Gear switch "Recorded voice for praise and instructions" (`store.recorded`, default on).
+- Not recorded: the numbers 0 to 100 (the service ran the numbers together or refused the
+  job, so numbers stay on the device voice) and 8 lines whose recording came out wrong:
+  ha-ha, twelve-pieces, sixteen-pieces, count-by-fives-around-the-clock, make-the-sentence,
+  pick-a-color, tap-the-sticks-to-make-the-number, then-pick-that-number.
+- To record more: batch about 12 sentences per job (0.7 credits per 100 characters), cut them
+  apart by word timing with faster-whisper, and listen back to each clip before adding it.
+  Ask Robert before spending credits.
 
 ## Players (v0.6.0, 2026-11-21)
 
