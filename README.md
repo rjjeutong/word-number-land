@@ -19,9 +19,10 @@ CSS and JS with no build step. It works offline once installed.
 - Sticker book: he earns stickers as he plays. Tap the star count to open it.
 - The game adapts: it moves him up after a run of right answers and quietly
   back down after misses.
-- A recorded teacher voice says the praise, instructions and level-ups (211 short
-  clips in `voice/clips`, cached for offline play). The iPad's built-in voice says
-  everything else: words, sentences, sums and numbers. The recorded voice can be
+- A recorded teacher voice says the praise, instructions and level-ups (312 short
+  clips in `voice/clips`, cached for offline play). She also says the numbers 0 to 100 on
+  their own (counting, "5!"). The iPad's built-in voice says everything else: words,
+  sentences and sums ("6 take away 4"). The recorded voice can be
   switched off in the gear.
 - The gear on the home screen is for grown-ups: players, levels, which voice
   speaks and how bright it sounds, voice speed, sound, reset.

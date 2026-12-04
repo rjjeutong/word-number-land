@@ -283,6 +283,15 @@ exclamation marks to sound jovial). He chose "core lines only": praise, instruct
   job, so numbers stay on the device voice) and 8 lines whose recording came out wrong:
   ha-ha, twelve-pieces, sixteen-pieces, count-by-fives-around-the-clock, make-the-sentence,
   pick-a-color, tap-the-sticks-to-make-the-number, then-pick-that-number.
+- v0.14.2 (2026-12-04, Robert asked): the numbers 0 to 100 are recorded too (`voice/clips/0.m4a` to
+  `100.m4a`, 312 clips in all), on `seed_audio_1_5` with one number per line ("Forty-one!
+Forty-two!").
+  The service silently drops a number from a list now and then (15, 19, 64, 66, 67 the first time),
+  so check every group against the list and re-record the missing ones alone or in pairs. A number
+  spoken alone ("4", "5!") now plays the clip; a sum ("6 take away 4.") is still the device voice.
+  Same version: the grown-ups panel was taller than the iPad screen with no way out (the Back
+  button was at the bottom, off screen). Added `#btnCloseX`, a fixed X at the top right, a tap on
+  the dark backdrop closes it, and the panel scrolls by touch (`touch-action: pan-y`).
 - To record more: batch about 12 sentences per job (0.7 credits per 100 characters), cut them
   apart by word timing with faster-whisper, and listen back to each clip before adding it.
   Ask Robert before spending credits.
