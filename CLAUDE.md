@@ -1,7 +1,7 @@
 # Word and Number Land
 
-A learning game for Robert's son: Reading, Numbers, Spelling, Money and Time
-worlds in one web app. Read `../CLAUDE.md` first for the player, the hard rules and the iPad
+A learning game for Robert's son: Reading, Numbers, Tens and Ones, Spelling, Money, Time and
+more worlds in one web app. Read `../CLAUDE.md` first for the player, the hard rules and the iPad
 checklist. This file only covers what is specific to this game. Planned and
 built 2026-11-14, after researching Reading Eggs, Teach Your Monster to Read,
 Phonics Hero, DragonBox and Todo Math. We use their kinds of mechanics only,
@@ -200,6 +200,29 @@ world (`helper`, `bgArt` in `WORLDS`). Proper icons would cost 2 Higgsfield cred
   tick to finish. Then color by number, by reading the color word, by adding and by taking
   away, where each part shows a sum and each swatch shows an answer. To add a picture, add
   an entry to `COLOR_PICS` with 3 or 4 groups and keep the labelled parts big enough for a label.
+
+## Tens and Ones (v0.11.0, 2026-12-04)
+
+The first of the new learning activities Robert asked for on 2026-12-04 (math first, one at a
+time, each one described to him and OK'd before it is built). It teaches one thing: a number
+like 34 is 3 tens and 4 ones. The other two he was shown, not built yet: Equal groups (early
+multiplying) and Shapes.
+
+- Its own world (`tens`, tile emoji, helper and background borrowed from Numbers), not Numbers
+  levels 15 and up, because he would not reach those for a long time. 11 worlds on the home
+  screen now: six across when wide, three across when tall.
+- A blue stick (`rodHTML`) is a ten and an orange block (`cubeHTML`) is a one. The tens digit is
+  blue (`.tt`) and the ones digit orange (`.oo`) wherever a number is being built.
+- Levels 1-4, build it (kind `tens`, `renderTens`, `makeTenRound`): he sees the number and taps
+  sticks and blocks into two boxes. The voice says the running total and a digit under each box
+  counts the pieces, so the two digits end up spelling the number. Too much: the piece shakes and
+  goes back, and after two the block tray wiggles. Ten blocks turn into one stick ("Ten ones
+  make one ten!") and that is not a miss. Level 1 is whole tens with the stick tray only.
+- Levels 5-6, read the sticks (`readSticksRound`). Wrong answers come from `tenChoices`: the
+  digits swapped (62 for 26), ten more or less, one more or less.
+- Level 7, how many tens or ones are in 47 (`placeRound`). Level 8, 30 + 4 (`expandRound`).
+- Only levels 1 and 2 have a "watch me" round. `freshKid` gives `tens` one demo round the first
+  time, the same way it does for `write`.
 
 ## Players (v0.6.0, 2026-11-21)
 

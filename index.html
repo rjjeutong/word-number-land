@@ -59,8 +59,9 @@
   #who.many .kid { width: 7vmin; height: 7vmin; font-size: min(4.4vmin, 34px); }
   /* eight worlds: four across when the iPad is wide, two across when it is tall */
   /* ten worlds: five across when the iPad is wide, three across when it is tall */
-  #worlds { --t: min(17vw, 31vh); display: flex; gap: 3vmin; flex-wrap: wrap; justify-content: center; align-items: center; max-width: calc(var(--t) * 5 + 16vmin); margin-top: 9vmin; }
-  @media (orientation: portrait) { #worlds { --t: min(28vw, 18.5vh); max-width: calc(var(--t) * 3 + 10vmin); } .homehelper { display: none; } }
+  /* eleven worlds: six across when the iPad is wide, three across when it is tall */
+  #worlds { --t: min(13.6vw, 31vh); display: flex; gap: 2.4vmin; flex-wrap: wrap; justify-content: center; align-items: center; max-width: calc(var(--t) * 6 + 16vmin); margin-top: 9vmin; }
+  @media (orientation: portrait) { #worlds { --t: min(28vw, 18.5vh); gap: 3vmin; max-width: calc(var(--t) * 3 + 10vmin); } .homehelper { display: none; } }
   .world .ic.emo { width: calc(var(--t) * 0.7); height: calc(var(--t) * 0.7); display: flex; align-items: center; justify-content: center; font-size: calc(var(--t) * 0.52); line-height: 1; filter: drop-shadow(0 0.8vmin 0 rgba(0,0,0,0.12)); pointer-events: none; }
 
   /* sticker book */
@@ -324,6 +325,33 @@
   .paybox .coin { --cs: 0.4vmin; animation: popIn 0.3s ease-out; }
   .paytotal { font-size: min(9vmin, 72px); font-weight: 800; color: #e2571e; min-width: 2.2em; text-align: center; }
 
+  /* tens and ones: a blue stick is a ten, an orange block is a one. Blue and orange mark the two digits too. */
+  .rod { --u: 3.2vmin; display: inline-flex; flex-direction: column; gap: calc(var(--u) * 0.1); padding: calc(var(--u) * 0.12); background: #2b6fd6; border-radius: calc(var(--u) * 0.24); flex: 0 0 auto; }
+  .rod i { display: block; width: var(--u); height: calc(var(--u) * 0.78); background: #8fc0ff; border-radius: calc(var(--u) * 0.16); }
+  .cube { --u: 3.2vmin; display: block; width: calc(var(--u) * 1.24); height: calc(var(--u) * 0.88); background: #ffb04d; border: calc(var(--u) * 0.12) solid #e2571e; border-radius: calc(var(--u) * 0.24); box-sizing: border-box; flex: 0 0 auto; }
+  .rod.in, .cube.in { animation: popIn 0.3s ease-out; }
+  .rod.lit, .cube.lit { filter: drop-shadow(0 0 1.2vmin #ffd23f) drop-shadow(0 0 0.4vmin #ffd23f); transform: scale(1.08); }
+  .tens { display: flex; align-items: center; justify-content: center; gap: 5vmin; }
+  .tgoal { font-size: min(17vmin, 140px); font-weight: 800; line-height: 1; min-width: 1.2em; }
+  .tt { color: #2b6fd6; }
+  .oo { color: #e2571e; }
+  .tbox { display: flex; gap: 2vmin; align-items: stretch; }
+  .tcol { display: flex; flex-direction: column; align-items: center; gap: 1vmin; }
+  .tzone { height: 30vmin; border: 0.6vmin dashed #b9c3da; border-radius: 3vmin; padding: 1.2vmin; display: flex; gap: 0.8vmin; align-items: flex-end; justify-content: center; box-sizing: content-box; }
+  .tzone.tz { min-width: 43vmin; }
+  .tzone.oz { min-width: 9vmin; flex-direction: column-reverse; flex-wrap: wrap; align-content: center; justify-content: flex-start; }
+  .tbox.fixed .tzone { border-color: transparent; }
+  .tbox.fixed .tzone.tz { min-width: 0; }
+  .tdig { font-size: min(8vmin, 64px); font-weight: 800; line-height: 1; min-width: 1.3em; text-align: center; }
+  .tdig.bump { animation: popIn 0.3s ease-out; }
+  .tile.cointray .rod { --u: 1.7vmin; }
+  .tile.cointray .cube { --u: 4.6vmin; }
+  .tens .ask { display: flex; align-items: center; justify-content: center; }
+  .tens .ask .rod { --u: 1.5vmin; }
+  .tens .ask .cube { --u: 4vmin; }
+  .tens .tgoal.plain { color: var(--ink); }
+  @media (orientation: portrait) { .tens { flex-direction: column; gap: 2vmin; } }
+
   /* time */
   .clock { display: block; }
   .prompt .clock { width: min(42vmin, 340px); height: min(42vmin, 340px); }
@@ -409,7 +437,7 @@
 (function () {
 'use strict';
 
-var VERSION = '0.10.0';
+var VERSION = '0.11.0';
 var SAVE_KEY = 'wordnumberland-v1';
 
 /* ================= helpers ================= */
@@ -433,6 +461,9 @@ var WORLDS = [
     cheer: ['Level up! You are a super reader!', 'Wow! Level up! Amazing reading!'] },
   { k: 'math', label: 'Numbers', icon: '\u{1F34E}', deco: '123', start: 1, grad: 'linear-gradient(160deg,#ffc15e,#ff9f1c)', bg: 'linear-gradient(180deg,#ffe9c7,#e3f7ff)',
     cheer: ['Level up! You are a number star!', 'Wow! Level up! The monster is so happy!'] },
+  /* Tens and ones (v0.11.0) has its own tile so he can reach it from day one. It borrows the Numbers helper and background. */
+  { k: 'tens', label: 'Tens and Ones', icon: '\u{1F51F}', emo: '\u{1F51F}', helper: 'math', bgArt: 'math', deco: '', start: 1, grad: 'linear-gradient(160deg,#8fc0ff,#2b6fd6)', bg: 'linear-gradient(180deg,#dcefff,#fff6e0)',
+    cheer: ['Level up! You know your tens and ones!', 'Wow! Level up! Big numbers are easy for you!'] },
   { k: 'spell', label: 'Spelling', icon: '✏️', deco: 'a b c', start: 1, grad: 'linear-gradient(160deg,#5fe0c0,#1fae8c)', bg: 'linear-gradient(180deg,#d8fbef,#fff6e0)',
     cheer: ['Level up! You are a super speller!', 'Wow! Level up! Great spelling!'] },
   { k: 'money', label: 'Money', icon: '\u{1FA99}', deco: '1¢ 5¢', start: 1, grad: 'linear-gradient(160deg,#ffd95a,#e0a800)', bg: 'linear-gradient(180deg,#fff3c4,#e9f9e9)',
@@ -463,7 +494,7 @@ function freshKid(face, first) {
   var w = {};
   WORLDS.forEach(function (W) {
     var lv = first ? W.start : 1;
-    w[W.k] = { level: lv, streak: 0, recent: [], right: 0, total: 0, best: lv, teach: W.k === 'write' ? 1 : 0, lvRight: 0 };
+    w[W.k] = { level: lv, streak: 0, recent: [], right: 0, total: 0, best: lv, teach: W.k === 'write' || W.k === 'tens' ? 1 : 0, lvRight: 0 };
   });
   return { face: face, name: '', stars: 0, w: w, mathV: 3, stickers: {}, newStk: false };
 }
@@ -2589,6 +2620,186 @@ function compareRound() {
   };
 }
 
+/* ================= v0.11.0: tens and ones ================= */
+/* One idea: a number like 34 is 3 tens and 4 ones. A blue stick is a ten, an orange block is a one,
+   and the tens digit is blue and the ones digit orange wherever the number is built. */
+function rodHTML(cls) { return '<span class="rod ' + (cls || '') + '">' + repeat('<i></i>', 10) + '</span>'; }
+function cubeHTML(cls) { return '<span class="cube ' + (cls || '') + '"></span>'; }
+function tensWords(t, o) {
+  var a = [];
+  if (t) a.push(t + (t === 1 ? ' ten' : ' tens'));
+  if (o) a.push(o + (o === 1 ? ' one' : ' ones'));
+  return a.join(' and ');
+}
+function numRange(lo, hi, ok) { var a = []; for (var n = lo; n <= hi; n++) if (!ok || ok(n)) a.push(n); return a; }
+function notRound(n) { return n % 10 !== 0; }
+/* The two boxes. `live` ones start empty with a digit under each; fixed ones show the sticks for a number. */
+function tensBox(t, o, live) {
+  return '<div class="tbox' + (live ? '' : ' fixed') + '">' +
+    '<div class="tcol"><div class="tzone tz" id="tzT">' + repeat(rodHTML(), t) + '</div>' + (live ? '<div class="tdig tt" id="tdT">0</div>' : '') + '</div>' +
+    '<div class="tcol"><div class="tzone oz" id="tzO">' + repeat(cubeHTML(), o) + '</div>' + (live ? '<div class="tdig oo" id="tdO">0</div>' : '') + '</div></div>';
+}
+function goalHTML(n) {
+  var s = String(n);
+  return s.length > 1 ? '<span class="tt">' + s.charAt(0) + '</span><span class="oo">' + s.charAt(1) + '</span>' : '<span class="oo">' + s + '</span>';
+}
+/* Wrong answers that test the idea: the digits swapped (43 for 34), ten more or less, one more or less. */
+function tenChoices(n) {
+  var t = Math.floor(n / 10), o = n % 10, set = [n];
+  var c = (o && o !== t ? [o * 10 + t] : []).concat(shuffle([n + 10, n - 10, n + 1, n - 1]));
+  for (var i = 0; i < c.length && set.length < 3; i++) if (c[i] >= 1 && c[i] <= 99 && set.indexOf(c[i]) < 0) set.push(c[i]);
+  return set.map(function (v) { return { html: String(v), ok: v === n }; });
+}
+
+/* --- build it: tap sticks and blocks into the boxes until they make the number --- */
+function tensSet(r, t, o) {
+  r.t = t; r.o = o;
+  var zt = $('tzT'), zo = $('tzO');
+  if (!zt || !zo) return;
+  zt.innerHTML = repeat(rodHTML(), t); zo.innerHTML = repeat(cubeHTML(), o);
+  $('tdT').textContent = t; $('tdO').textContent = o;
+}
+function tensPut(r, kind) {
+  var z = $(kind === 'ten' ? 'tzT' : 'tzO'), d = $(kind === 'ten' ? 'tdT' : 'tdO');
+  if (!z) return null;
+  z.insertAdjacentHTML('beforeend', kind === 'ten' ? rodHTML('in') : cubeHTML('in'));
+  if (kind === 'ten') r.t++; else r.o++;
+  d.textContent = kind === 'ten' ? r.t : r.o;
+  restart(d, 'bump');
+  return z.lastChild;
+}
+function makeTenRound(key, nums, types) {
+  var n = pickFresh(key, nums), t = Math.floor(n / 10), o = n % 10;
+  var line = 'Make ' + n + '.';
+  var r = {
+    kind: 'tens', n: n, types: types, choices: [], say: line, teachSay: line,
+    hint: line + (t && o ? ' Tap the tens first. Then tap the ones.' : ' Tap the tens.'),
+    right: tensWords(t, o) + ' make ' + n + '!',
+    explain: function () {
+      var steps = [{ fn: function () { tensSet(r, 0, 0); }, say: n + ' is ' + tensWords(t, o) + '.' }], i;
+      for (i = 1; i <= t; i++) (function (i) { steps.push({ fn: function () { tensPut(r, 'ten'); sPop(); }, say: String(i * 10), rate: 1.1 }); })(i);
+      for (i = 1; i <= o; i++) (function (i) { steps.push({ fn: function () { tensPut(r, 'one'); sTap(); }, say: String(t * 10 + i), rate: 1.1 }); })(i);
+      steps.push({ say: tensWords(t, o) + ' make ' + n + '.' });
+      steps.push({ fn: function () { tensSet(r, 0, 0); }, wait: 500 });
+      return steps;
+    }
+  };
+  return r;
+}
+function renderTens(r) {
+  promptEl.className = 'prompt';
+  promptEl.innerHTML = '<div class="tens"><div class="tgoal">' + goalHTML(r.n) + '</div>' + tensBox(0, 0, true) + '</div>';
+  choicesEl.className = 'choices';
+  choicesEl.innerHTML = '';
+  r.t = 0; r.o = 0; r.wrongHere = 0; r.locked = false; r.trays = {};
+  r.types.forEach(function (k) {
+    var b = el('button', 'tile cointray', k === 'ten' ? rodHTML() : cubeHTML());
+    b.type = 'button';
+    b.addEventListener('pointerdown', function (ev) { ev.preventDefault(); onTensTap(r, k); });
+    choicesEl.appendChild(b);
+    r.trays[k] = b;
+  });
+}
+function tensCheck(r) {
+  var total = r.t * 10 + r.o;
+  if (total !== r.n) { say(String(total)); return; }
+  r.done = true;
+  sDing();
+  burstFrom(promptEl.querySelector('.tbox'), 40);
+  cheerHelper();
+  roundDone(r);
+}
+function onTensTap(r, kind) {
+  if (busy || r.done || r.teaching || r.locked || round !== r) return;
+  unlockAudio();
+  Object.keys(r.trays).forEach(function (k) { r.trays[k].classList.remove('hint'); });
+  var v = kind === 'ten' ? 10 : 1;
+  if (r.t * 10 + r.o + v > r.n) {
+    /* too much: the piece shakes and goes back. After two, the tray he needs wiggles. */
+    r.firstTry = false; r.wrongHere++; r.locked = true;
+    var t0 = r.t, o0 = r.o, c = tensPut(r, kind);
+    sBoing();
+    if (c) restart(c, 'shake');
+    say('Oops! Too much.');
+    setTimeout(function () {
+      if (round !== r) return;
+      tensSet(r, t0, o0);
+      r.locked = false;
+      if (r.wrongHere >= 2 && r.trays.one) r.trays.one.classList.add('hint');
+    }, 650);
+    return;
+  }
+  tensPut(r, kind);
+  sPop();
+  if (r.o === 10) {
+    /* ten blocks turn into one stick */
+    r.locked = true;
+    say('Ten ones make one ten!');
+    setTimeout(function () {
+      if (round !== r) return;
+      tensSet(r, r.t + 1, 0);
+      var rods = $('tzT').children;
+      if (rods.length) restart(rods[rods.length - 1], 'in');
+      restart($('tdT'), 'bump');
+      sDing();
+      r.locked = false;
+      if (r.t * 10 === r.n) tensCheck(r);
+    }, 1100);
+    return;
+  }
+  tensCheck(r);
+}
+
+/* --- read it: the sticks are there, tap the number --- */
+function lightSteps(t, o) {
+  var steps = [{ fn: function () { q$('.rod, .cube').forEach(function (x) { x.classList.remove('lit'); }); }, say: 'Count the tens first.' }], i;
+  for (i = 1; i <= t; i++) (function (i) { steps.push({ fn: function () { var x = q$('.tzone.tz .rod')[i - 1]; if (x) x.classList.add('lit'); sTap(); }, say: String(i * 10), rate: 1.1 }); })(i);
+  if (o) steps.push({ say: 'Now the ones.' });
+  for (i = 1; i <= o; i++) (function (i) { steps.push({ fn: function () { var x = q$('.tzone.oz .cube')[i - 1]; if (x) x.classList.add('lit'); sTap(); }, say: String(t * 10 + i), rate: 1.1 }); })(i);
+  return steps;
+}
+function readSticksRound(key, nums) {
+  var n = pickFresh(key, nums), t = Math.floor(n / 10), o = n % 10;
+  return {
+    kind: 'choice', prompt: '<div class="tens">' + tensBox(t, o, false) + '</div>', promptClass: '', choices: tenChoices(n), choiceClass: 'num',
+    say: 'How many?', hint: 'How many? Count the tens first. Then count the ones.', right: tensWords(t, o) + ' make ' + n + '!',
+    explain: function () { return lightSteps(t, o).concat([{ say: tensWords(t, o) + ' make ' + n + '.' }]); }
+  };
+}
+/* --- which digit is which: how many tens are in 47? how many ones? --- */
+function placeRound() {
+  var n = pickFresh('tplace', numRange(12, 98, function (v) { return v % 10 !== 0 && v % 11 !== 0; })), t = Math.floor(n / 10), o = n % 10;
+  var askTens = rnd(2) === 0, ans = askTens ? t : o, other = askTens ? o : t, third = ans;
+  while (third === ans || third === other) third = 1 + rnd(9);
+  var line = 'How many ' + (askTens ? 'tens' : 'ones') + ' are in ' + n + '?';
+  return {
+    kind: 'choice', prompt: '<div class="tens"><div class="ask">' + (askTens ? rodHTML() : cubeHTML()) + '</div><div class="tgoal plain" id="tgoal">' + n + '</div><div id="tshow"></div></div>', promptClass: '',
+    choices: [{ html: String(ans), ok: true }, { html: String(other), ok: false }, { html: String(third), ok: false }], choiceClass: 'num',
+    say: line, hint: line, right: n + ' has ' + (askTens ? tensWords(t, 0) : tensWords(0, o)) + '!',
+    explain: function () {
+      return [{ fn: function () { var g = $('tgoal'), b = $('tshow'); if (g) { g.classList.remove('plain'); g.innerHTML = goalHTML(n); } if (b) b.innerHTML = tensBox(t, o, false); }, say: n + ' is ' + tensWords(t, o) + '.' }]
+        .concat(numRange(1, ans).map(function (i) {
+          return { fn: function () { var x = q$(askTens ? '.tzone.tz .rod' : '.tzone.oz .cube')[i - 1]; if (x) x.classList.add('lit'); sTap(); }, say: String(i), rate: 1.1 };
+        }))
+        .concat([{ say: 'So ' + n + ' has ' + (askTens ? tensWords(t, 0) : tensWords(0, o)) + '.' }]);
+    }
+  };
+}
+/* --- 30 + 4 = ? : the two parts of a number put back together --- */
+function expandRound() {
+  var n = pickFresh('texp', numRange(11, 99, notRound)), t = Math.floor(n / 10), o = n % 10;
+  var line = (t * 10) + ' plus ' + o;
+  return {
+    kind: 'choice', prompt: '<div class="stack"><div class="eqline"><span class="tt">' + (t * 10) + '</span> + <span class="oo">' + o + '</span> = <span class="n q" id="qn">?</span></div><div class="tens" id="tshow"></div></div>', promptClass: 'feedp',
+    choices: tenChoices(n), choiceClass: 'num', say: line, hint: line, right: line + ' is ' + n + '!', onRight: function () { fillQ(n); },
+    explain: function () {
+      return [{ fn: function () { var b = $('tshow'); if (b) b.innerHTML = tensBox(t, o, false); }, say: (t * 10) + ' is ' + tensWords(t, 0) + '. ' + o + ' is ' + tensWords(0, o) + '.' }]
+        .concat(lightSteps(t, o).slice(1))
+        .concat([{ say: line + ' is ' + n + '.' }]);
+    }
+  };
+}
+
 /* ================= v0.10.0: jigsaw puzzles and coloring ================= */
 
 /* --- jigsaw: a sticker on top of one of the backgrounds, cut into a grid. Drag each piece to its cell. --- */
@@ -2878,6 +3089,16 @@ var LEVELS = {
     { name: 'Take away within 20', need: 4, teach: 0, intro: 'Take away with bigger numbers.', make: take20Round },
     { name: 'Add three numbers', need: 4, teach: 0, intro: 'Three numbers to add!', make: threeRound }
   ],
+  tens: [
+    { name: 'Build tens (10 to 60)', need: 3, teach: 1, intro: 'A blue stick is ten. Tap the sticks to make the number.', make: function () { return makeTenRound('tb1', [10, 20, 30, 40, 50, 60], ['ten']); } },
+    { name: 'Build 11 to 19 (one ten and some ones)', need: 4, teach: 1, intro: 'A blue stick is ten. A little block is one.', make: function () { return makeTenRound('tb2', numRange(11, 19), ['ten', 'one']); } },
+    { name: 'Build numbers to 50', need: 4, teach: 0, intro: 'Tap the tens first. Then tap the ones.', make: function () { return makeTenRound('tb3', numRange(21, 50, notRound), ['ten', 'one']); } },
+    { name: 'Build numbers to 99', need: 4, teach: 0, intro: 'Bigger numbers now!', make: function () { return makeTenRound('tb4', numRange(51, 99, notRound), ['ten', 'one']); } },
+    { name: 'Read the sticks (to 50)', need: 4, teach: 0, intro: 'Now you read the sticks. How many?', make: function () { return readSticksRound('tr1', numRange(11, 50, notRound)); } },
+    { name: 'Read the sticks (to 99)', need: 4, teach: 0, intro: 'Bigger numbers now! How many?', make: function () { return readSticksRound('tr2', numRange(21, 99)); } },
+    { name: 'How many tens? How many ones?', need: 4, teach: 0, intro: 'Look at the number. Listen to the question.', make: placeRound },
+    { name: 'Tens plus ones (30 + 4)', need: 4, teach: 0, intro: 'Put the tens and the ones together.', make: expandRound }
+  ],
   pop: [
     { name: 'Pop the number (1 to 20)', need: 4, intro: 'Listen. Pop the balloon!', make: popNumberRound },
     { name: 'Pop the word', need: 4, intro: 'Listen. Pop the word!', make: popWordRound },
@@ -3072,6 +3293,7 @@ function renderRound(r) {
   else if (r.kind === 'match') renderMatch(r);
   else if (r.kind === 'jig') renderJig(r);
   else if (r.kind === 'color') renderColor(r);
+  else if (r.kind === 'tens') renderTens(r);
   else renderChoice(r);
 }
 function nextRound() {
