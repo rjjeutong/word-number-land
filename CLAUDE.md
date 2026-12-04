@@ -248,8 +248,10 @@ sticks or fruits when it's larger." He OK'd fingers for Numbers levels 1-6 and s
   whose fingers are all hidden (the mystery box). `handTaps` sends a tap on the palm to the nearest
   finger, because single fingers are narrow targets.
 - Level 1 was "Feed the monster"; it is now "Count the fingers". Lines say fingers, not apples
-  ("Tap 4 fingers to put them down"). These new lines have no recording, so the device voice says
-  them. `aps()` and the apples are still used by `countRound` only.
+  ("Tap 4 fingers to put them down"). v0.14.1 (same day, Robert asked): the 51 finger lines are
+  recorded in the same voice and style (every number each line can take, e.g. tap-4-fingers-to-put-them-down;
+  the prompt spelled the numbers as words, the clip key keeps the digit). 211 clips now. The sums
+  themselves ("6 take away 4.", "5!") are still the device voice. `aps()` and the apples are still used by `countRound` only.
 - Numbers levels 11-14 (sums to 20) show the ten-stick and blocks from Tens and Ones under the sum
   (`tensPic`, `sumPic`). On the adding levels the lightbulb lights the second number's blocks one
   at a time while the yellow chips count on. Take away within 20 shows only the first number.

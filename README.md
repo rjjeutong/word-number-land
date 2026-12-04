@@ -19,7 +19,7 @@ CSS and JS with no build step. It works offline once installed.
 - Sticker book: he earns stickers as he plays. Tap the star count to open it.
 - The game adapts: it moves him up after a run of right answers and quietly
   back down after misses.
-- A recorded teacher voice says the praise, instructions and level-ups (154 short
+- A recorded teacher voice says the praise, instructions and level-ups (211 short
   clips in `voice/clips`, cached for offline play). The iPad's built-in voice says
   everything else: words, sentences, sums and numbers. The recorded voice can be
   switched off in the gear.
