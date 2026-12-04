@@ -236,6 +236,25 @@ pitch: Normal 1.1, Bright 1.35, Brightest 1.6. Both are saved for the whole devi
 Nicer iPad voices are a free download in Settings, Accessibility, Spoken Content, Voices.
 Not known yet: which voice he picked and whether downloaded voices show up in Safari's list.
 
+## Fingers for small numbers (v0.14.0, 2026-12-04)
+
+Robert: "For small number 10 or less use fingers rather than sticks or apples or fruits. Change to
+sticks or fruits when it's larger." He OK'd fingers for Numbers levels 1-6 and sticks for 11-14.
+
+- Numbers levels 1-6 no longer show apples. `fingers(n, cls)` / `fingerRow(classes)` draw hands in
+  CSS (`.hand`, five slots, `FINGER_UP` says which slots are up for 1 to 5). Every raised finger is
+  an `.ap.fg`, so the counting, `gone`, `hid` and `counted` code is the same as for apples. A finger
+  that is taken away folds down instead of getting a cross. `hideAp`/`showAp` also hide a hand
+  whose fingers are all hidden (the mystery box). `handTaps` sends a tap on the palm to the nearest
+  finger, because single fingers are narrow targets.
+- Level 1 was "Feed the monster"; it is now "Count the fingers". Lines say fingers, not apples
+  ("Tap 4 fingers to put them down"). These new lines have no recording, so the device voice says
+  them. `aps()` and the apples are still used by `countRound` only.
+- Numbers levels 11-14 (sums to 20) show the ten-stick and blocks from Tens and Ones under the sum
+  (`tensPic`, `sumPic`). On the adding levels the lightbulb lights the second number's blocks one
+  at a time while the yellow chips count on. Take away within 20 shows only the first number.
+- Not tested on the iPad yet: are the fingers easy for him to tap, and does he read a full hand as 5?
+
 ## Recorded voice (v0.13.0, 2026-12-04)
 
 Robert did not like any iPad voice. He asked for a voice like a well-known children's presenter;

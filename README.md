@@ -4,7 +4,8 @@ A reading and numbers game for the iPad, made for one young player. Plain HTML,
 CSS and JS with no build step. It works offline once installed.
 
 - Reading: 18 levels, from short words up to stories, riddles and "why" questions.
-- Numbers: feed the monster, adding to 10, mystery box (2 + ? = 5), take away.
+- Numbers: adding to 10 on fingers, mystery box (2 + ? = 5), take away by putting
+  fingers down, then sums to 20 shown with ten-sticks and blocks.
 - Tens and Ones: build a number from ten-sticks and single blocks, then read the sticks.
 - Spelling: missing letter, then spelling words from letter tiles.
 - Money: find the coin, count coins, then a toy shop where he pays the exact price.

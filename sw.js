@@ -1,7 +1,7 @@
 /* Word and Number Land service worker. Bump CACHE_NAME on every deploy. */
 'use strict';
 
-var CACHE_NAME = 'wordnumberland-v14';
+var CACHE_NAME = 'wordnumberland-v15';
 var ASSETS = [
   './',
   './index.html',

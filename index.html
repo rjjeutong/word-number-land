@@ -262,6 +262,34 @@
   .ap.gone { opacity: 0.25; }
   .ap.gone::before { content: "\2716"; position: absolute; left: 0; right: 0; top: 0; text-align: center; color: #e74c3c; }
   .choices.wait { opacity: 0.3; pointer-events: none; }
+  /* v0.14.0: numbers to 10 are shown on fingers. Each raised finger is an .ap, so counting and take-away work as before. */
+  .hand { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; padding: 0 0.12em; }
+  .apples .hand { font-size: min(12vmin, 100px); }
+  .apples.five .hand { font-size: min(14vmin, 116px); }
+  .mini .hand { font-size: min(8.4vmin, 68px); }
+  .hand.allhid { display: none; }
+  .fgs { display: flex; align-items: flex-end; gap: 0.05em; height: 1.02em; }
+  .apples .hand .ap, .hand .ap { font-size: inherit; }
+  .fg, .fd { display: block; width: 0.27em; box-sizing: border-box; background: #ffd166; border: 0.035em solid #c98a1b; border-radius: 0.14em 0.14em 0.04em 0.04em; transform-origin: 50% 100%; transition: height 0.25s, transform 0.2s; }
+  .fgs > :nth-child(1) { height: 0.52em; }
+  .fgs > :nth-child(2) { height: 0.86em; }
+  .fgs > :nth-child(3) { height: 1em; }
+  .fgs > :nth-child(4) { height: 0.88em; }
+  .fgs > :nth-child(5) { height: 0.66em; }
+  .fgs > .fd, .fgs > .fg.gone { height: 0.2em; background: #f0b548; }
+  .fg.gone { opacity: 1; }
+  .fg.gone::before { content: none; }
+  .fg.hid { display: block; visibility: hidden; }
+  .fg.counted { transform: scale(1.1); }
+  .fg.counted::after { right: auto; left: 50%; top: -1.25em; transform: translateX(-50%); font-size: 0.3em; }
+  .palm { display: block; width: 1.56em; height: 0.62em; margin-top: -0.035em; box-sizing: border-box; background: #ffd166; border: 0.035em solid #c98a1b; border-radius: 0.1em 0.1em 0.32em 0.32em; }
+  /* sums above 10 are shown with the ten-stick and blocks from Tens and Ones */
+  .sumpic { display: flex; align-items: flex-end; justify-content: center; gap: 2.4vmin; min-height: 6vmin; }
+  .sumpic .sop { font-size: min(7vmin, 58px); font-weight: 800; color: #8a94ad; align-self: center; }
+  .tp { display: inline-flex; align-items: flex-end; gap: 0.8vmin; }
+  .tp .rod { --u: 2vmin; }
+  .tp .cube { --u: 3.2vmin; }
+  .tpo { display: grid; grid-template-columns: repeat(2, auto); gap: 0.5vmin; align-content: end; }
   .apples.tapme .ap:not(.gone) { animation: bob 1.4s ease-in-out infinite; }
   .stack { display: flex; flex-direction: column; align-items: center; gap: 2vmin; }
   .eqline { font-size: min(10vmin, 84px); font-weight: 800; display: flex; align-items: center; gap: 0.3em; }
@@ -445,7 +473,7 @@
 (function () {
 'use strict';
 
-var VERSION = '0.13.1';
+var VERSION = '0.14.0';
 var SAVE_KEY = 'wordnumberland-v1';
 
 /* ================= helpers ================= */
@@ -1545,6 +1573,40 @@ function numChoices(ans, max) {
 }
 /* n countable things. cls marks the group (ga, gb, gbox, gc, gt) so the teacher can light them in order. */
 function aps(n, cls, glyph) { return repeat('<span class="ap ' + (cls || '') + '">' + (glyph || '\u{1F34E}') + '</span>', n); }
+/* n fingers held up, on as many hands as it takes. classes[i] marks finger i (ga, gb, gbox, gt, ta, m, hid). */
+var FINGER_UP = [[1], [1, 2], [1, 2, 3], [1, 2, 3, 4], [0, 1, 2, 3, 4]];
+function fingerRow(classes) {
+  var html = '', i = 0;
+  while (i < classes.length) {
+    var k = Math.min(5, classes.length - i), up = FINGER_UP[k - 1], hid = true, slots = '';
+    for (var sl = 0; sl < 5; sl++) {
+      if (up.indexOf(sl) < 0) { slots += '<span class="fd"></span>'; continue; }
+      var c = classes[i++];
+      if (!/(^| )hid( |$)/.test(c)) hid = false;
+      slots += '<span class="ap fg ' + c + '"></span>';
+    }
+    html += '<span class="hand' + (hid ? ' allhid' : '') + '"><span class="fgs">' + slots + '</span><span class="palm"></span></span>';
+  }
+  return html;
+}
+function fingers(n, cls) { var a = []; for (var i = 0; i < n; i++) a.push(cls || ''); return fingerRow(a); }
+function hideAp(n) { n.classList.add('hid'); var h = n.parentNode.parentNode; if (h && !h.querySelector('.fg:not(.hid)')) h.classList.add('allhid'); }
+function showAp(n) { n.classList.remove('hid'); var h = n.parentNode.parentNode; if (h) h.classList.remove('allhid'); }
+/* A tap on a hand that misses the fingers goes to the nearest finger that can still be tapped. */
+function handTaps(ok, tap) {
+  q$('.hand').forEach(function (h) {
+    h.addEventListener('pointerdown', function (ev) {
+      if (ev.target !== h && !ev.target.classList.contains('palm') && !ev.target.classList.contains('fgs') && !ev.target.classList.contains('fd')) return;
+      var best = null, bd = 1e9;
+      Array.prototype.forEach.call(h.querySelectorAll('.fg'), function (f) {
+        if (!ok(f)) return;
+        var b = f.getBoundingClientRect(), d = Math.abs(ev.clientX - (b.left + b.width / 2));
+        if (d < bd) { bd = d; best = f; }
+      });
+      if (best) { ev.preventDefault(); tap(best); }
+    });
+  });
+}
 function term(n, mini, q) {
   return '<div class="term"><div class="n' + (q ? ' q' : '') + '"' + (q ? ' id="qn"' : '') + '>' + (q ? '?' : n) + '</div><div class="mini">' + (mini || '') + '</div></div>';
 }
@@ -1583,26 +1645,26 @@ function addExplain(a, b, c) {
 }
 function feedRound() {
   var a = 1 + rnd(4), b = 1 + rnd(5 - a), c = a + b;
-  var html = '<div class="feed"><div class="apples">' + aps(a, 'ga') + '</div><span class="plus">+</span><div class="apples">' + aps(b, 'gb') + '</div></div>';
-  var line = plural(a, 'apple') + ', and ' + b + ' more. How many apples?';
+  var html = '<div class="feed"><div class="apples">' + fingers(a, 'ga') + '</div><span class="plus">+</span><div class="apples">' + fingers(b, 'gb') + '</div></div>';
+  var line = plural(a, 'finger') + ', and ' + b + ' more. How many fingers?';
   return {
     kind: 'choice', prompt: html, promptClass: 'feedp', choices: numChoices(c, 7), choiceClass: 'num',
-    say: line, hint: line, right: c + '! Yum yum!', countable: true, explain: addExplain(a, b, c)
+    say: line, hint: line, right: c + '! ' + c + ' fingers!', countable: true, explain: addExplain(a, b, c)
   };
 }
 function addPicRound() {
   var c = 3 + rnd(6), a = 1 + rnd(c - 1), b = c - a;
-  var html = '<div class="stack"><div class="feed"><div class="apples">' + aps(a, 'ga') + '</div><span class="plus">+</span><div class="apples">' + aps(b, 'gb') + '</div></div>' +
+  var html = '<div class="stack"><div class="feed"><div class="apples">' + fingers(a, 'ga') + '</div><span class="plus">+</span><div class="apples">' + fingers(b, 'gb') + '</div></div>' +
     '<div class="eqline">' + a + ' + ' + b + ' = <span class="n q" id="qn">?</span></div></div>';
   return {
     kind: 'choice', prompt: html, promptClass: 'feedp', choices: numChoices(c, 10), choiceClass: 'num',
-    say: a + ' plus ' + b, hint: a + ' plus ' + b + '. Count all the apples.', right: a + ' plus ' + b + ' is ' + c + '!',
+    say: a + ' plus ' + b, hint: a + ' plus ' + b + '. Count all the fingers.', right: a + ' plus ' + b + ' is ' + c + '!',
     countable: true, explain: addExplain(a, b, c), onRight: function () { fillQ(c); }
   };
 }
 function addRound() {
   var c = 3 + rnd(8), a = 1 + rnd(c - 1), b = c - a;
-  var html = term(a, aps(a, 'ga m')) + '<div class="op">+</div>' + term(b, aps(b, 'gb m')) + '<div class="op">=</div>' + term(c, '', true);
+  var html = term(a, fingers(a, 'ga m')) + '<div class="op">+</div>' + term(b, fingers(b, 'gb m')) + '<div class="op">=</div>' + term(c, '', true);
   return {
     kind: 'choice', prompt: html, promptClass: 'eq', choices: numChoices(c, 12), choiceClass: 'num',
     say: a + ' plus ' + b, hint: a + ' plus ' + b, right: a + ' plus ' + b + ' is ' + c + '!', onRight: function () { fillQ(c); },
@@ -1611,19 +1673,19 @@ function addRound() {
 }
 function mysteryRound() {
   var c = 3 + rnd(8), a = 1 + rnd(c - 1), b = c - a;
-  var html = term(a, aps(a, 'ga m')) + '<div class="op">+</div>' + term(b, aps(b, 'gbox m hid'), true) + '<div class="op">=</div>' + term(c, aps(c, 'gc m'));
+  var html = term(a, fingers(a, 'ga m')) + '<div class="op">+</div>' + term(b, fingers(b, 'gbox m hid'), true) + '<div class="op">=</div>' + term(c, fingers(c, 'gc m'));
   return {
     kind: 'choice', prompt: html, promptClass: 'eq', choices: numChoices(b, 10), choiceClass: 'num',
     say: a + ' plus what, makes ' + c + '?', hint: a + ' plus what, makes ' + c + '?', right: a + ' plus ' + b + ' makes ' + c + '!', onRight: function () { fillQ(b); },
     explain: function () {
       var box = q$('.gbox');
-      var steps = [{ fn: function () { clearMarks(); box.forEach(function (n) { n.classList.add('hid'); }); }, say: 'We have ' + a + '. We need ' + c + '.' }];
+      var steps = [{ fn: function () { clearMarks(); box.forEach(hideAp); }, say: 'We have ' + a + '. We need ' + c + '.' }];
       steps = steps.concat(countSteps(q$('.ga'), 1));
-      steps.push({ say: 'Put apples in the box until we get to ' + c + '.' });
+      steps.push({ say: 'Put up more fingers until we get to ' + c + '.' });
       box.forEach(function (n, i) {
-        steps.push({ fn: function () { n.classList.remove('hid'); n.classList.add('counted'); n.setAttribute('data-n', a + i + 1); sPop(); }, say: String(a + i + 1), rate: 1.15 });
+        steps.push({ fn: function () { showAp(n); n.classList.add('counted'); n.setAttribute('data-n', a + i + 1); sPop(); }, say: String(a + i + 1), rate: 1.15 });
       });
-      steps.push({ say: 'We put ' + b + ' in the box. So the answer is ' + b + '!' });
+      steps.push({ say: 'We put up ' + b + ' more. So the answer is ' + b + '!' });
       return steps;
     }
   };
@@ -1632,9 +1694,9 @@ function mysteryRound() {
    The answer tiles stay dimmed until he has taken b. After that, tapping the apples left counts them. */
 function tapTakeRound() {
   var a = 3 + rnd(8), b = 1 + rnd(a - 1), c = a - b;
-  var html = '<div class="stack"><div class="apples five tapme">' + aps(a, 'ta') + '</div>' +
+  var html = '<div class="stack"><div class="apples five tapme">' + fingers(a, 'ta') + '</div>' +
     '<div class="eqline">' + a + ' &minus; ' + b + ' = <span class="n q" id="qn">?</span></div></div>';
-  var line = a + ' take away ' + b + '. Tap ' + plural(b, 'apple') + ' to take ' + (b === 1 ? 'it' : 'them') + ' away.';
+  var line = a + ' take away ' + b + '. Tap ' + plural(b, 'finger') + ' to put ' + (b === 1 ? 'it' : 'them') + ' down.';
   var taken = 0, counted = 0;
   function unlock() {
     choicesEl.classList.remove('wait');
@@ -1646,12 +1708,12 @@ function tapTakeRound() {
     right: a + ' take away ' + b + ' is ' + c + '!', onRight: function () { fillQ(c); },
     setup: function () {
       choicesEl.classList.add('wait');
-      q$('.ta').forEach(function (ap) {
-        ap.addEventListener('pointerdown', function (ev) {
-          ev.preventDefault(); unlockAudio();
-          if (r.done || r.teaching || round !== r || ap.classList.contains('gone') || ap.classList.contains('counted')) return;
+      function free(ap) { return !ap.classList.contains('gone') && !ap.classList.contains('counted'); }
+      function tapFinger(ap) {
+          unlockAudio();
+          if (r.done || r.teaching || round !== r || !free(ap)) return;
           if (taken < b) {
-            taken++; ap.classList.add('gone'); sChomp(); restart(monsterEl, 'chomp');
+            taken++; ap.classList.add('gone'); sPop();
             if (taken < b) say(String(taken));
             else {
               unlock();
@@ -1660,15 +1722,18 @@ function tapTakeRound() {
           } else {
             counted++; ap.classList.add('counted'); ap.setAttribute('data-n', counted); sTap(); say(String(counted));
           }
-        });
+      }
+      q$('.ta').forEach(function (ap) {
+        ap.addEventListener('pointerdown', function (ev) { ev.preventDefault(); tapFinger(ap); });
       });
+      handTaps(free, tapFinger);
     },
     explain: function () {
       var all = q$('.ta');
-      var steps = [{ fn: function () { clearMarks(); all.forEach(function (n) { n.classList.remove('gone'); }); taken = b; counted = c; unlock(); }, say: 'We start with ' + plural(a, 'apple') + '.' }];
-      steps.push({ say: 'Take away ' + b + '.' });
+      var steps = [{ fn: function () { clearMarks(); all.forEach(function (n) { n.classList.remove('gone'); }); taken = b; counted = c; unlock(); }, say: 'We start with ' + plural(a, 'finger') + '.' }];
+      steps.push({ say: 'Put down ' + b + '.' });
       all.slice(c).forEach(function (n, i) {
-        steps.push({ fn: function () { n.classList.add('gone'); sChomp(); restart(monsterEl, 'chomp'); }, say: String(i + 1), rate: 1.15 });
+        steps.push({ fn: function () { n.classList.add('gone'); sPop(); }, say: String(i + 1), rate: 1.15 });
       });
       steps.push({ say: 'Now count what is left.' });
       steps = steps.concat(countSteps(all.slice(0, c), 1));
@@ -1682,7 +1747,8 @@ function takeRound() {
   var a = 3 + rnd(8), b = 1 + rnd(a - 1), c = a - b;
   /* All the apples start whole, so the picture does not give the answer away.
      They are only crossed out in explain() (after a miss, or the lightbulb) and once he is right. */
-  var mini = aps(c, 'ga m') + aps(b, 'gt m');
+  var cl = []; for (var i = 0; i < a; i++) cl.push(i < c ? 'ga m' : 'gt m');
+  var mini = fingerRow(cl);
   var html = term(a, mini) + '<div class="op">&minus;</div>' + term(b, '') + '<div class="op">=</div>' + term(c, '', true);
   return {
     kind: 'choice', prompt: html, promptClass: 'eq', choices: numChoices(c, 10), choiceClass: 'num',
@@ -1690,10 +1756,10 @@ function takeRound() {
     onRight: function () { q$('.gt').forEach(function (n) { n.classList.add('gone'); }); fillQ(c); },
     explain: function () {
       var gone = q$('.gt');
-      var steps = [{ fn: function () { clearMarks(); gone.forEach(function (n) { n.classList.remove('gone'); }); }, say: 'We start with ' + a + ' apples.' }];
-      steps.push({ fn: function () { restart(monsterEl, 'chomp'); }, say: 'The monster eats ' + b + '.' });
+      var steps = [{ fn: function () { clearMarks(); gone.forEach(function (n) { n.classList.remove('gone'); }); }, say: 'We start with ' + a + ' fingers.' }];
+      steps.push({ say: 'Put down ' + b + '.' });
       gone.slice().reverse().forEach(function (n, i) {
-        steps.push({ fn: function () { n.classList.add('gone'); sChomp(); }, say: String(i + 1), rate: 1.15 });
+        steps.push({ fn: function () { n.classList.add('gone'); sPop(); }, say: String(i + 1), rate: 1.15 });
       });
       steps.push({ say: 'Now count what is left.' });
       steps = steps.concat(countSteps(q$('.ga'), 1));
@@ -2693,36 +2759,44 @@ function popDoubleRound() {
 }
 
 /* --- bigger sums, with no pictures. The explanation counts on (or back) in yellow chips. --- */
-function countChips(from, n, dir) {
-  var steps = [{ fn: function () { var c = $('con'); if (c) c.innerHTML = ''; }, say: 'Start at ' + from + '. Count ' + (dir > 0 ? 'on ' : 'back ') + n + '.' }];
-  for (var i = 1; i <= n; i++) (function (v) {
-    steps.push({ fn: function () { var c = $('con'); if (c) c.insertAdjacentHTML('beforeend', '<span>' + v + '</span>'); sTap(); }, say: String(v), rate: 1.15 });
-  })(from + dir * i);
+/* n as ten-sticks and blocks (14 is one stick and four blocks). */
+function tensPic(n, cls) {
+  return '<span class="tp ' + (cls || '') + '">' + repeat(rodHTML(), Math.floor(n / 10)) + (n % 10 ? '<span class="tpo">' + repeat(cubeHTML(), n % 10) + '</span>' : '') + '</span>';
+}
+function sumPic(parts, op) {
+  return '<div class="sumpic">' + parts.map(function (n, i) { return (i ? '<span class="sop">' + op + '</span>' : '') + tensPic(n, 'sp' + i); }).join('') + '</div>';
+}
+/* sel: blocks to light one at a time while the chips count on. */
+function countChips(from, n, dir, sel) {
+  var steps = [{ fn: function () { var c = $('con'); if (c) c.innerHTML = ''; q$('.sumpic .lit').forEach(function (x) { x.classList.remove('lit'); }); }, say: 'Start at ' + from + '. Count ' + (dir > 0 ? 'on ' : 'back ') + n + '.' }];
+  for (var i = 1; i <= n; i++) (function (v, k) {
+    steps.push({ fn: function () { var c = $('con'); if (c) c.insertAdjacentHTML('beforeend', '<span>' + v + '</span>'); var b = sel && q$(sel)[k]; if (b) b.classList.add('lit'); sTap(); }, say: String(v), rate: 1.15 });
+  })(from + dir * i, i - 1);
   return steps;
 }
-function sumRound(text, sayLine, ans, max, explain) {
+function sumRound(text, sayLine, ans, max, explain, pic) {
   return {
-    kind: 'choice', prompt: '<div class="stack"><div class="eqline">' + text + ' = <span class="n q" id="qn">?</span></div><div class="counton" id="con"></div></div>', promptClass: 'feedp',
+    kind: 'choice', prompt: '<div class="stack"><div class="eqline">' + text + ' = <span class="n q" id="qn">?</span></div>' + (pic || '') + '<div class="counton" id="con"></div></div>', promptClass: 'feedp',
     choices: numChoices(ans, max), choiceClass: 'num', say: sayLine, hint: sayLine, right: sayLine + ' is ' + ans + '!', onRight: function () { fillQ(ans); }, explain: explain
   };
 }
 function add20Round() {
   var c = 11 + rnd(10), b = 2 + rnd(8), a = c - b;
-  return sumRound(a + ' + ' + b, a + ' plus ' + b, c, 22, function () { return countChips(a, b, 1).concat([{ say: a + ' plus ' + b + ' is ' + c + '!' }]); });
+  return sumRound(a + ' + ' + b, a + ' plus ' + b, c, 22, function () { return countChips(a, b, 1, '.sp1 .cube').concat([{ say: a + ' plus ' + b + ' is ' + c + '!' }]); }, sumPic([a, b], '+'));
 }
 function take20Round() {
   var a = 11 + rnd(10), b = 2 + rnd(8), c = a - b;
-  return sumRound(a + ' &minus; ' + b, a + ' take away ' + b, c, 20, function () { return countChips(a, b, -1).concat([{ say: a + ' take away ' + b + ' is ' + c + '!' }]); });
+  return sumRound(a + ' &minus; ' + b, a + ' take away ' + b, c, 20, function () { return countChips(a, b, -1).concat([{ say: a + ' take away ' + b + ' is ' + c + '!' }]); }, sumPic([a], ''));
 }
 function doubleRound() {
   var n = 2 + rnd(9);
-  return sumRound(n + ' + ' + n, 'Double ' + n, 2 * n, 22, function () { return countChips(n, n, 1).concat([{ say: 'Double ' + n + ' is ' + (2 * n) + '!' }]); });
+  return sumRound(n + ' + ' + n, 'Double ' + n, 2 * n, 22, function () { return countChips(n, n, 1, '.sp1 .cube').concat([{ say: 'Double ' + n + ' is ' + (2 * n) + '!' }]); }, sumPic([n, n], '+'));
 }
 function threeRound() {
   var a = 1 + rnd(5), b = 1 + rnd(5), c = 1 + rnd(5), ab = a + b;
   return sumRound(a + ' + ' + b + ' + ' + c, a + ' plus ' + b + ' plus ' + c, ab + c, 17, function () {
-    return [{ say: 'First, ' + a + ' plus ' + b + ' is ' + ab + '.' }].concat(countChips(ab, c, 1)).concat([{ say: 'So the answer is ' + (ab + c) + '!' }]);
-  });
+    return [{ say: 'First, ' + a + ' plus ' + b + ' is ' + ab + '.' }].concat(countChips(ab, c, 1, '.sp2 .cube')).concat([{ say: 'So the answer is ' + (ab + c) + '!' }]);
+  }, sumPic([a, b, c], '+'));
 }
 /* The elephant asks for the bigger number, the ant for the smaller one. */
 function compareRound() {
@@ -3190,8 +3264,8 @@ var LEVELS = {
     { name: 'Why? (work it out)', need: 4, goal: 20, intro: 'Read it. Then think. Why?', make: whyRound }
   ],
   math: [
-    { name: 'Feed the monster (add pictures to 5)', need: 4, teach: 0, intro: 'Feed the monster!', make: feedRound },
-    { name: 'Add with pictures (to 8)', need: 4, teach: 0, intro: '', make: addPicRound },
+    { name: 'Count the fingers (add to 5)', need: 4, teach: 0, intro: 'Count the fingers!', make: feedRound },
+    { name: 'Add with fingers (to 8)', need: 4, teach: 0, intro: '', make: addPicRound },
     { name: 'Add numbers (to 10)', need: 4, teach: 0, intro: '', make: addRound },
     { name: 'Mystery box (2 + ? = 5)', need: 4, teach: 0, intro: 'What is in the box?', make: mysteryRound },
     { name: 'Take away with your finger', need: 4, teach: 1, intro: 'Take away!', make: tapTakeRound },
@@ -3497,6 +3571,11 @@ function renderChoice(r) {
         count++; ap.classList.add('counted'); ap.setAttribute('data-n', count); sTap(); say(String(count));
       });
     });
+    handTaps(function (f) { return !f.classList.contains('counted'); }, function (f) {
+      unlockAudio();
+      if (r.done || r.teaching) return;
+      count++; f.classList.add('counted'); f.setAttribute('data-n', count); sTap(); say(String(count));
+    });
   }
 }
 
@@ -3584,8 +3663,9 @@ function onBuildTap(r, w, b) {
 
 function cheerHelper() { restart(monsterEl, 'cheer'); }
 function feedMonster() {
-  var apples = promptEl.querySelectorAll('.ap:not(.gone):not(.hid)');
+  var apples = promptEl.querySelectorAll('.ap:not(.fg):not(.gone):not(.hid)');
   var body = monsterEl;
+  if (!apples.length) { restart(monsterEl, 'chomp'); return; }
   Array.prototype.forEach.call(apples, function (ap, i) { if (i < 12) flyTo(ap, body, '\u{1F34E}', i * 70); });
   setTimeout(function () { restart(monsterEl, 'chomp'); sChomp(); }, 450);
 }
