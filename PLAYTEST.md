@@ -38,6 +38,7 @@ Copy the template, fill it in, keep the newest entry at the top.
 - Robert wants new learning activities inside this app, math first, one at a time. He picked Tens and Ones first (a number like 34 is 3 tens and 4 ones). It is a new tile with 8 levels: build the number from blue ten-sticks and orange blocks, read the sticks, how many tens and ones, then 30 + 4.
 - To watch for: does he tap the sticks without being shown, does he notice the two digits under the boxes spell the number, and does "ten ones make one ten" make sense to him or confuse him?
 - Next in line, already shown to Robert: Equal groups (early multiplying), then Shapes.
+- Robert does not like the default voice and wants it more kid friendly. v0.12.0 adds a voice list and a voice tone setting (Normal, Bright, Brightest) in the grown-up gear. To watch for: which voice and tone he keeps.
 
 ### 2026-11-21  (build v0.5.0 on the iPad, Robert's notes after a week of play)
 

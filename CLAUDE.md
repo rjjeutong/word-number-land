@@ -224,6 +224,17 @@ multiplying) and Shapes.
 - Only levels 1 and 2 have a "watch me" round. `freshKid` gives `tens` one demo round the first
   time, the same way it does for `write`.
 
+## Voice picker (v0.12.0, 2026-12-04)
+
+Robert: "I don't like the default voice... more kids friendly". He chose a picker over recorded
+lines, because the game speaks thousands of different lines and recordings could only cover the
+fixed ones. The grown-up gear now lists every English voice on the device (`englishVoices`,
+joke voices filtered by `VOICE_SKIP`); a tap picks it and plays a sample. "Voice tone" sets the
+pitch: Normal 1.1, Bright 1.35, Brightest 1.6. Both are saved for the whole device as
+`store.voice` (the voice name, '' means the game picks from `VOICE_PREFS`) and `store.pitch`.
+Nicer iPad voices are a free download in Settings, Accessibility, Spoken Content, Voices.
+Not known yet: which voice he picked and whether downloaded voices show up in Safari's list.
+
 ## Players (v0.6.0, 2026-11-21)
 
 Robert asked for other kids to play without taking over his son's place. The save is now

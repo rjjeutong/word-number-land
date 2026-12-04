@@ -382,6 +382,8 @@
   .panel button.reset .label { position: relative; }
   .panel button.close { background: #4a5a80; }
   .panel input.kname { flex: 1; min-width: 0; font: inherit; color: #fff; background: rgba(255,255,255,0.12); border: 0; border-radius: 12px; padding: 11px 12px; -webkit-user-select: text; user-select: text; touch-action: auto; }
+  .panel .voices { display: flex; flex-direction: column; gap: 6px; max-height: 230px; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y; border-radius: 12px; }
+  .panel .voices button { text-align: left; font-size: 16px; padding: 10px 12px; flex: 0 0 auto; }
   .panel input.kname::placeholder { color: rgba(255,255,255,0.5); }
 </style>
 </head>
@@ -423,8 +425,12 @@
     <div id="levelBoxes" style="display:flex;flex-direction:column;gap:12px"></div>
     <div class="box">
       <div class="row"><span>Voice speed</span><span><button id="rateSlow" type="button">Slower</button> <button id="rateNorm" type="button">Normal</button></span></div>
+      <div class="row"><span>Voice tone</span><span><button id="pitchLow" type="button">Normal</button> <button id="pitchMid" type="button">Bright</button> <button id="pitchHigh" type="button">Brightest</button></span></div>
       <div class="row"><span>Voice</span><button id="testVoice" type="button">Test the voice</button></div>
       <div class="row muted" id="voiceName"></div>
+      <div class="muted">Tap a voice to hear it. The one in green is the one the game uses.</div>
+      <div class="voices" id="voiceList"></div>
+      <div class="muted">For more voices on an iPad: Settings, Accessibility, Spoken Content, Voices, English. Download one, then open this list again.</div>
       <div class="row"><span>Sound effects</span><button id="btnSound" type="button"></button></div>
     </div>
     <div class="muted">The game moves him up after a run of first-try right answers and quietly back down after misses. Use + and &minus; to place him yourself.</div>
@@ -437,7 +443,7 @@
 (function () {
 'use strict';
 
-var VERSION = '0.11.0';
+var VERSION = '0.12.0';
 var SAVE_KEY = 'wordnumberland-v1';
 
 /* ================= helpers ================= */
@@ -512,12 +518,14 @@ function readKid(s, d) {
   return d;
 }
 function loadStore() {
-  var st = { v: 2, cur: 0, sound: true, rate: 0.9, kids: [] };
+  var st = { v: 2, cur: 0, sound: true, rate: 0.9, voice: '', pitch: 1.1, kids: [] };
   try {
     var s = JSON.parse(localStorage.getItem(SAVE_KEY));
     if (s && typeof s === 'object') {
       if (typeof s.sound === 'boolean') st.sound = s.sound;
       if (typeof s.rate === 'number') st.rate = s.rate;
+      if (typeof s.voice === 'string') st.voice = s.voice.slice(0, 80);
+      if (typeof s.pitch === 'number' && s.pitch >= 0.5 && s.pitch <= 2) st.pitch = s.pitch;
       /* Before v0.6.0 the save was one player. That player becomes player 1. */
       var list = Array.isArray(s.kids) ? s.kids : (s.w ? [s] : []);
       list.slice(0, MAX_KIDS).forEach(function (k) {
@@ -571,11 +579,24 @@ function sFanfare() { var n = [523, 659, 784, 1047, 784, 1047]; var d = [0, 0.13
 /* ================= voice ================= */
 var voice = null;
 var VOICE_PREFS = ['Samantha', 'Ava', 'Allison', 'Susan', 'Karen', 'Moira', 'Tessa', 'Serena', 'Google US English', 'Microsoft Aria', 'Microsoft Jenny', 'Microsoft Zira'];
+/* The joke voices iOS ships (bells, whispers, robots). They stay out of the grown-up list. */
+var VOICE_SKIP = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Junior|Kathy|Organ|Pipe Organ|Princess|Ralph|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/;
+function englishVoices() {
+  if (!('speechSynthesis' in window)) return [];
+  var seen = {};
+  return (window.speechSynthesis.getVoices() || []).filter(function (v) {
+    if (!/^en/i.test(v.lang) || VOICE_SKIP.test(v.name) || seen[v.name]) return false;
+    seen[v.name] = true;
+    return true;
+  });
+}
 function pickVoice() {
   if (!('speechSynthesis' in window)) return;
   var vs = window.speechSynthesis.getVoices() || [];
   var en = vs.filter(function (v) { return /^en/i.test(v.lang); });
   voice = null;
+  /* the voice a grown-up picked in the gear wins, if this device still has it */
+  if (store.voice) for (var k = 0; k < en.length; k++) if (en[k].name === store.voice) { voice = en[k]; return; }
   for (var i = 0; i < VOICE_PREFS.length && !voice; i++) {
     for (var j = 0; j < en.length; j++) if (en[j].name.indexOf(VOICE_PREFS[i]) === 0) { voice = en[j]; break; }
   }
@@ -606,7 +627,7 @@ function say(text, cb, rateMul) {
       u.lang = 'en-US';
       if (voice) u.voice = voice;
       u.rate = rate;
-      u.pitch = 1.1;
+      u.pitch = store.pitch || 1.1;
       u.onend = function () { setTimeout(finish, 150); };
       u.onerror = function () { setTimeout(finish, 300); };
       ss.speak(u);
@@ -3651,7 +3672,31 @@ function renderSettings() {
   $('rateNorm').classList.toggle('sel', store.rate >= 0.85);
   $('btnSound').textContent = store.sound ? 'On' : 'Off';
   $('voiceName').textContent = voice ? 'Using: ' + voice.name : ('speechSynthesis' in window ? 'Using the default voice' : 'This browser has no voice');
+  $('pitchLow').classList.toggle('sel', store.pitch < 1.2);
+  $('pitchMid').classList.toggle('sel', store.pitch >= 1.2 && store.pitch < 1.5);
+  $('pitchHigh').classList.toggle('sel', store.pitch >= 1.5);
+  renderVoices();
 }
+var VOICE_SAMPLE = 'Hello! Let us play. Two plus three is five. Great job!';
+function voiceRegion(v) {
+  var m = /^en[-_](\w+)/i.exec(v.lang || ''), c = m ? m[1].toUpperCase() : '';
+  return ({ US: 'American', GB: 'British', AU: 'Australian', IE: 'Irish', ZA: 'South African', IN: 'Indian' })[c] || c;
+}
+function renderVoices() {
+  var box = $('voiceList');
+  box.innerHTML = '';
+  var list = englishVoices();
+  list.sort(function (a, b) { return (/en[-_]US/i.test(b.lang) ? 1 : 0) - (/en[-_]US/i.test(a.lang) ? 1 : 0) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+  function row(label, name) {
+    var b = el('button', (store.voice === name && (name === '' || (voice && voice.name === name))) ? 'sel' : '', esc(label));
+    b.type = 'button';
+    tapBtn(b, function () { store.voice = name; persist(); pickVoice(); renderSettings(); say(VOICE_SAMPLE); });
+    box.appendChild(b);
+  }
+  row('Automatic (the game picks)', '');
+  list.forEach(function (v) { var rg = voiceRegion(v); row(v.name + (rg ? ' \u00B7 ' + rg : ''), v.name); });
+}
+function setPitch(p) { store.pitch = p; persist(); renderSettings(); say(VOICE_SAMPLE); }
 function setLevel(k, d) {
   var ws = save.w[k], n = LEVELS[k].length;
   ws.level = Math.max(1, Math.min(n, ws.level + d));
@@ -3663,7 +3708,10 @@ tapBtn($('gearBtn'), function () { renderSettings(); settingsEl.classList.add('o
 tapBtn($('btnClose'), function () { settingsEl.classList.remove('open'); renderHome(); });
 tapBtn($('rateSlow'), function () { store.rate = 0.75; persist(); renderSettings(); say('This is the slower voice.'); });
 tapBtn($('rateNorm'), function () { store.rate = 0.9; persist(); renderSettings(); say('This is the normal voice.'); });
-tapBtn($('testVoice'), function () { say('The cat is on the bed.'); });
+tapBtn($('testVoice'), function () { say(VOICE_SAMPLE); });
+tapBtn($('pitchLow'), function () { setPitch(1.1); });
+tapBtn($('pitchMid'), function () { setPitch(1.35); });
+tapBtn($('pitchHigh'), function () { setPitch(1.6); });
 tapBtn($('btnSound'), function () { store.sound = !store.sound; persist(); renderSettings(); sPop(); });
 
 (function holdToReset() {
